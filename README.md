@@ -7,6 +7,7 @@ Khoá Python và AI for Automobile
 | 1 | Nền tảng, cú pháp cơ bản, vòng lặp và đọc file log cảm biến | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/momofdtt2k15kkk/15-weeks-of-military-training/blob/main/week1/week_1.ipynb) |
 | 2 | List, tuple, tham số mặc định, chuỗi, dict và set, phân tích dữ liệu cả chuyến xe | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/momofdtt2k15kkk/15-weeks-of-military-training/blob/main/week2/week_2.ipynb) |
 | 3 | Xử lý lỗi, ghi file, lập trình hướng đối tượng (class, object), Budget App | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/momofdtt2k15kkk/15-weeks-of-military-training/blob/main/week3/week_3.ipynb) |
+| 4 | Kế thừa, đa hình, Stack và Queue, danh sách liên kết, máy tính diện tích đa giác | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/momofdtt2k15kkk/15-weeks-of-military-training/blob/main/week4/week_4.ipynb) |
 
 Các tuần sau được thêm vào bảng khi đến tuần đó.
 

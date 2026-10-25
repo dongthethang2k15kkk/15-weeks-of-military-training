@@ -5,6 +5,7 @@
   - nmea_sang_do, khoang_cach_hai_diem_m: đổi toạ độ NMEA, đo khoảng cách hai điểm GPS.
   - ve_phan_tich_chuyen_xe(...): vẽ tốc độ đã làm mượt, các giây có vật cản gần và số giây theo mã fix GPS.
   - ve_so_du_hang_muc(cac_hang_muc): vẽ số dư của các hạng mục ngân sách (dự án tuần 3).
+  - ve_cac_hinh(cac_hinh): vẽ các hình chữ nhật, hình vuông cạnh nhau (dự án tuần 4).
 """
 
 from __future__ import annotations
@@ -209,5 +210,32 @@ def ve_so_du_hang_muc(cac_hang_muc) -> None:
     truc.bar_label(cot, labels=[f"{s:,.0f}" for s in so_du])
     truc.set_ylabel("Số dư (VND)")
     truc.set_title("Số dư các hạng mục ngân sách")
+    fig.tight_layout()
+    plt.show()
+
+
+def ve_cac_hinh(cac_hinh) -> None:
+    """Vẽ các hình cạnh nhau. Mỗi phần tử cần có `chieu_dai`, `chieu_rong` và phương thức `dien_tich()`."""
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import Rectangle
+
+    try:
+        kich_thuoc = [(h.chieu_dai, h.chieu_rong, h.dien_tich(), type(h).__name__) for h in cac_hinh]
+    except Exception:  # noqa: BLE001 - class của học viên chưa xong thì chỉ nhắc
+        kich_thuoc = [(None, None, None, "")]
+    if any(not isinstance(x, (int, float)) for d, r, s, _ in kich_thuoc for x in (d, r, s)):
+        print("Làm xong class HinhChuNhat và HinhVuong rồi chạy lại ô này để xem hình.")
+        return
+
+    fig, truc = plt.subplots(figsize=(9, 4))
+    x = 0
+    for dai, rong, dien_tich, ten in kich_thuoc:
+        truc.add_patch(Rectangle((x, 0), dai, rong, fill=False, linewidth=2))
+        truc.text(x + dai / 2, rong + 0.3, f"{ten}: {dai} x {rong}, S = {dien_tich}", ha="center", fontsize=9)
+        x += dai + 1
+    truc.set_xlim(-0.5, x)
+    truc.set_ylim(0, max(r for _, r, _, _ in kich_thuoc) + 2)
+    truc.set_aspect("equal")
+    truc.set_title("Các hình của bạn")
     fig.tight_layout()
     plt.show()
