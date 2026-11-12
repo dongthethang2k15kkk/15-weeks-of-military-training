@@ -9,9 +9,13 @@
 from __future__ import annotations
 
 try:
+    from . import runner as _runner
     from .runner import Case, kiem_tra, kiem_tra_gia_tri
 except ImportError:  # khi chạy trực tiếp trong Colab, không qua package
+    import runner as _runner
     from runner import Case, kiem_tra, kiem_tra_gia_tri
+
+XANH, DO, VANG, XAM, RESET = _runner.XANH, _runner.DO, _runner.VANG, _runner.XAM, _runner.RESET
 
 
 def _tien_ich():
@@ -42,17 +46,59 @@ def _chuan_hoa(gia_tri):
     return gia_tri.replace(" ", "").replace("²", "^2").replace("**", "^").lower()
 
 
-def _cham_du_doan(ten_bai, du_doan, dap_an):
-    """Bài đoán kết quả. du_doan: dict của học viên. dap_an: dict khoá -> (nhãn, giá trị đúng)."""
+def _cham_an_dap_an(ten_bai, cap, giai_thich=""):
+    """Chấm bài đọc code: báo đúng/sai từng mục, KHÔNG in đáp án. Sai thì in gợi ý, đạt hết thì in giải thích.
+
+    cap: list (nhãn, giá trị học viên, giá trị đúng, gợi ý).
+    """
+    print(f"\n{ten_bai}")
+    dat = 0
+    for i, (nhan, thuc_te, dung, goi_y) in enumerate(cap, 1):
+        chua_lam = thuc_te is None or thuc_te == "chua chon"
+        if not chua_lam and _runner._giong_nhau(_chuan_hoa(thuc_te), _chuan_hoa(dung)):
+            dat += 1
+            print(f"  {XANH}PASS  câu {i}{RESET}: {nhan} -> {_runner._rut_gon(thuc_te)}")
+            continue
+        print(f"  {DO}FAIL  câu {i}{RESET}: {nhan}")
+        if chua_lam:
+            print(f"     {XAM}bạn ghi :{RESET} chưa điền")
+        else:
+            print(f"     {XAM}bạn ghi :{RESET} {_runner._rut_gon(thuc_te)} - chưa đúng")
+            print(f"     {XAM}gợi ý   :{RESET} {goi_y}")
+    tong = len(cap)
+    if dat == tong:
+        print(f"  {XANH}Kết quả: {dat}/{tong} — Đạt!{RESET}")
+        if giai_thich:
+            print(f"  {XAM}Vì sao: {giai_thich}{RESET}")
+    else:
+        print(f"  {VANG}Kết quả: {dat}/{tong} — Đọc lại code ở các câu còn đỏ rồi sửa đáp án.{RESET}")
+    if _runner.STRICT and dat < tong:
+        raise AssertionError(f"{ten_bai}: {dat}/{tong} câu đúng")
+    return dat == tong
+
+
+def _cham_du_doan(ten_bai, du_doan, dap_an, giai_thich=""):
+    """Bài đoán kết quả. du_doan: dict của học viên. dap_an: dict khoá -> (nhãn, giá trị đúng, gợi ý)."""
     if not isinstance(du_doan, dict):
         du_doan = {}
-    cap = []
-    for khoa, (nhan, dung) in dap_an.items():
-        thuc_te = du_doan.get(khoa)
-        if thuc_te is not None and _chuan_hoa(thuc_te) == _chuan_hoa(dung):
-            thuc_te = dung
-        cap.append((f'"{khoa}": {nhan}', thuc_te, dung))
-    return kiem_tra_gia_tri(ten_bai, cap)
+    cap = [(f'"{khoa}": {nhan}', du_doan.get(khoa), dung, goi_y) for khoa, (nhan, dung, goi_y) in dap_an.items()]
+    return _cham_an_dap_an(ten_bai, cap, giai_thich)
+
+
+def _vi_sao(dat, giai_thich):
+    """In lời giải thích sau khi một bài sửa lỗi đã đạt."""
+    if dat:
+        print(f"  {XAM}Vì sao: {giai_thich}{RESET}")
+    return dat
+
+
+def thu(ham, *tham_so):
+    """Gọi thử ham(*tham_so), in lời gọi và kết quả. Hàm báo lỗi thì in tên lỗi, không dừng ô."""
+    loi_goi = f"{getattr(ham, '__name__', 'ham')}({', '.join(repr(t) for t in tham_so)})"
+    try:
+        print(f"{loi_goi} -> {ham(*tham_so)!r}")
+    except Exception as loi:  # noqa: BLE001 - mục đích là cho học viên thấy lỗi
+        print(f"{loi_goi} -> lỗi {type(loi).__name__}: {loi}")
 
 
 def _tu_goi_lai(ham):
@@ -79,12 +125,12 @@ def _doc_moc_lidar():
 def kiem_tra_1_1(big_o) -> bool:
     """big_o -> dict "a".."e" -> Big O của 5 hàm trong đề."""
     return _cham_du_doan("Bài 1.1 - Đọc code, đoán Big O", big_o, {
-        "a": ("tong(ds)", "O(n)"),
-        "b": ("phan_tu_cuoi(ds)", "O(1)"),
-        "c": ("co_cap_gan_nhau(ds)", "O(n^2)"),
-        "d": ("so_lan_chia_doi(n)", "O(log n)"),
-        "e": ("co_ma_lap_lai(cac_ma)", "O(n^2)"),
-    })
+        "a": ("tong(ds)", "O(n)", "hàm có mấy vòng lặp, mỗi vòng đi qua bao nhiêu phần tử?"),
+        "b": ("phan_tu_cuoi(ds)", "O(1)", "hàm có vòng lặp nào không? ds[-1] lấy thẳng một vị trí"),
+        "c": ("co_cap_gan_nhau(ds)", "O(n^2)", "đếm số vòng for lồng nhau; xấu nhất là không có cặp nào trùng"),
+        "d": ("so_lan_chia_doi(n)", "O(log n)", "mỗi vòng n còn một nửa. Từ 1000 xuống 1 mất mấy vòng?"),
+        "e": ("co_ma_lap_lai(cac_ma)", "O(n^2)", "`x in ds` với ds là list tự nó duyệt cả list, và nó nằm trong vòng for"),
+    }, "hàm e chỉ có một chữ for, nhưng `in` trên list là một vòng lặp ẩn, nên vẫn là hai vòng lồng nhau.")
 
 
 def kiem_tra_1_2(ham) -> bool:
@@ -127,14 +173,14 @@ def _loai_trung_300(f):
 
 def kiem_tra_1_3(ham) -> bool:
     """loai_trung(ds) -> list mới bỏ phần tử lặp, giữ thứ tự lần gặp đầu, chạy O(n)."""
-    return _cham_kich_ban("Bài 1.3 - Sửa hàm bỏ trùng cho nhanh", ham, False, [
+    return _vi_sao(_cham_kich_ban("Bài 1.3 - Sửa hàm bỏ trùng cho nhanh", ham, False, [
         ('loai_trung(["P0113", "P0113", "C0035"])', lambda f: f(["P0113", "P0113", "C0035"]), ["P0113", "C0035"]),
         ('loai_trung(["C0035", "P0113", "C0035", "U0121", "P0113"]) - giữ thứ tự gặp đầu',
          lambda f: f(["C0035", "P0113", "C0035", "U0121", "P0113"]), ["C0035", "P0113", "U0121"]),
         ("loai_trung([]) - list rỗng", lambda f: f([]), []),
         ("loai_trung([4, 4, 4])", lambda f: f([4, 4, 4]), [4]),
         ("302 phần tử, 300 giá trị khác nhau: (độ dài, so sánh == không quá 600 lần)", _loai_trung_300, (300, True)),
-    ])
+    ]), "`x not in ket_qua` duyệt cả list ket_qua ở mỗi vòng for. Hỏi `in` trên set thì không phải duyệt.")
 
 
 # --------------------------------------------------------------------------
@@ -143,10 +189,12 @@ def kiem_tra_1_3(ham) -> bool:
 
 def kiem_tra_2_1(cac_loi_goi, cac_gia_tri_tra_ve) -> bool:
     """Vết chạy dao_chuoi("P01"): tham số các lời gọi theo thứ tự gọi, các giá trị theo thứ tự trả về."""
-    return kiem_tra_gia_tri("Bài 2.1 - Vết chạy dao_chuoi", [
-        ("cac_loi_goi (tham số s, theo thứ tự gọi)", cac_loi_goi, ["P01", "01", "1", ""]),
-        ("cac_gia_tri_tra_ve (theo thứ tự trả về)", cac_gia_tri_tra_ve, ["", "1", "10", "10P"]),
-    ])
+    return _cham_an_dap_an("Bài 2.1 - Vết chạy dao_chuoi", [
+        ("cac_loi_goi (tham số s, theo thứ tự gọi)", cac_loi_goi, ["P01", "01", "1", ""],
+         'lời gọi đầu là "P01"; mỗi lần gọi tiếp, tham số là s[1:], mất ký tự đầu, tới chuỗi rỗng thì dừng'),
+        ("cac_gia_tri_tra_ve (theo thứ tự trả về)", cac_gia_tri_tra_ve, ["", "1", "10", "10P"],
+         "lần gọi với chuỗi rỗng trả về trước tiên; mỗi lớp phía trên lấy kết quả đó nối thêm s[0] của mình vào cuối"),
+    ], "lời gọi sâu nhất trả về trước, nên ký tự cuối của chuỗi được nối vào trước, ký tự đầu nối vào sau cùng.")
 
 
 def _thap_ha_noi(so_dia, cot_nguon="A", cot_dich="C", cot_trung_gian="B"):
@@ -160,22 +208,26 @@ def _thap_ha_noi(so_dia, cot_nguon="A", cot_dich="C", cot_trung_gian="B"):
 def kiem_tra_2_2(du_doan_2_2) -> bool:
     """du_doan_2_2 -> dict "a", "b", "c": kết quả của thap_ha_noi cho sẵn trong đề."""
     return _cham_du_doan("Bài 2.2 - Đọc Tháp Hà Nội", du_doan_2_2, {
-        "a": ("thap_ha_noi(2)", _thap_ha_noi(2)),
-        "b": ("thap_ha_noi(3)[3]", _thap_ha_noi(3)[3]),
-        "c": ("len(thap_ha_noi(10))", len(_thap_ha_noi(10))),
-    })
+        "a": ("thap_ha_noi(2)", _thap_ha_noi(2),
+              'thap_ha_noi(2) = thap_ha_noi(1, "A", "B", "C") + [("A", "C")] + thap_ha_noi(1, "B", "C", "A"); '
+              "mỗi lời gọi 1 đĩa cho đúng một bước (nguồn, đích) của nó"),
+        "b": ("thap_ha_noi(3)[3]", _thap_ha_noi(3)[3],
+              "với 3 đĩa, phần (1) dời 2 đĩa nên có 3 bước, chỉ số 0 đến 2. Vậy chỉ số 3 thuộc phần nào?"),
+        "c": ("len(thap_ha_noi(10))", len(_thap_ha_noi(10)),
+              "số bước với 1, 2, 3 đĩa là 1, 3, 7: thêm một đĩa thì gấp đôi rồi cộng 1"),
+    }, "số bước của n đĩa là 2 lần số bước của n - 1 đĩa, cộng 1 bước cho đĩa lớn nhất, tức 2^n - 1.")
 
 
 def kiem_tra_2_3(ham) -> bool:
     """dem_canh_bao(ds, nguong) đã sửa -> số phần tử <= nguong, vẫn đệ quy."""
-    return _cham_kich_ban("Bài 2.3 - Sửa hàm đếm cảnh báo", ham, False, [
+    return _vi_sao(_cham_kich_ban("Bài 2.3 - Sửa hàm đếm cảnh báo", ham, False, [
         ("dem_canh_bao([12.0, 4.5, 3.0, 8.0], 5.0)", lambda f: f([12.0, 4.5, 3.0, 8.0], 5.0), 2),
         ("dem_canh_bao([], 5.0) - list rỗng", lambda f: f([], 5.0), 0),
         ("dem_canh_bao([5.0], 5.0) - bằng ngưỡng vẫn đếm", lambda f: f([5.0], 5.0), 1),
         ("dem_canh_bao([5.0, 6.0], 5.0) - bằng ngưỡng ở phần tử đầu", lambda f: f([5.0, 6.0], 5.0), 1),
         ("dem_canh_bao([1.0, 2.0, 3.0], 2.5)", lambda f: f([1.0, 2.0, 3.0], 2.5), 2),
         ("hàm có gọi lại chính nó (đệ quy)", _tu_goi_lai, True),
-    ])
+    ]), "điều kiện dừng phải là list rỗng, vì list rỗng cũng là đầu vào hợp lệ; và đề yêu cầu <= nên giá trị bằng ngưỡng phải được đếm.")
 
 
 # --------------------------------------------------------------------------
@@ -186,11 +238,15 @@ def kiem_tra_3_1(du_doan_3_1) -> bool:
     """du_doan_3_1 -> dict "a".."d": kết quả 4 dòng có lambda và comprehension."""
     vat_can = [("coc", 5.2), ("xe_may", 1.1), ("nguoi", 3.0), ("bien_bao", 8.5)]
     return _cham_du_doan("Bài 3.1 - Đọc lambda và comprehension", du_doan_3_1, {
-        "a": ("sorted(vat_can, key=lambda vc: vc[1])[0][0]", sorted(vat_can, key=lambda vc: vc[1])[0][0]),
-        "b": ("[ten for ten, kc in vat_can if kc < 5.0]", [ten for ten, kc in vat_can if kc < 5.0]),
+        "a": ("sorted(vat_can, key=lambda vc: vc[1])[0][0]", sorted(vat_can, key=lambda vc: vc[1])[0][0],
+              "vc[1] là khoảng cách. Sắp tăng dần, [0] lấy phần tử đầu, [0] lần nữa lấy tên của nó"),
+        "b": ("[ten for ten, kc in vat_can if kc < 5.0]", [ten for ten, kc in vat_can if kc < 5.0],
+              "giữ lại tên của các vật cản có kc < 5.0, theo đúng thứ tự trong vat_can"),
         "c": ("sorted(vat_can, key=lambda vc: len(vc[0]), reverse=True)[0][0]",
-              sorted(vat_can, key=lambda vc: len(vc[0]), reverse=True)[0][0]),
-        "d": ('{ten: kc * 100 for ten, kc in vat_can}["nguoi"]', {ten: kc * 100 for ten, kc in vat_can}["nguoi"]),
+              sorted(vat_can, key=lambda vc: len(vc[0]), reverse=True)[0][0],
+              "lần này key là len(vc[0]), độ dài của tên, và reverse=True xếp giảm dần"),
+        "d": ('{ten: kc * 100 for ten, kc in vat_can}["nguoi"]', {ten: kc * 100 for ten, kc in vat_can}["nguoi"],
+              'dict này có khoá là tên, giá trị là kc * 100. Lấy giá trị của khoá "nguoi"'),
     })
 
 
@@ -204,14 +260,14 @@ def kiem_tra_3_2(ham) -> bool:
     """sap_xep_vat_can(danh_sach) đã sửa -> list mới, tăng dần theo "khoang_cach" (Merge Sort, không dùng sorted/sort)."""
     a, b, c = {"ten": "a", "khoang_cach": 5.0}, {"ten": "b", "khoang_cach": 1.0}, {"ten": "c", "khoang_cach": 3.0}
     xe, coc, nguoi = {"ten": "xe", "khoang_cach": 2.0}, {"ten": "coc", "khoang_cach": 2.0}, {"ten": "nguoi", "khoang_cach": 0.5}
-    return _cham_kich_ban("Bài 3.2 - Sửa Merge Sort vật cản", ham, False, [
+    return _vi_sao(_cham_kich_ban("Bài 3.2 - Sửa Merge Sort vật cản", ham, False, [
         ("3 vật cản a 5.0, b 1.0, c 3.0", lambda f: f([a, b, c]), [b, c, a]),
         ("danh sách rỗng", lambda f: f([]), []),
         ("1 phần tử", lambda f: f([{"ten": "solo", "khoang_cach": 2.0}]), [{"ten": "solo", "khoang_cach": 2.0}]),
         ("xe 2.0, coc 2.0, nguoi 0.5 - bằng nhau giữ thứ tự cũ", lambda f: f([xe, coc, nguoi]), [nguoi, xe, coc]),
         ("list gốc không đổi thứ tự (tên theo thứ tự cũ)", _xep_giu_goc, ["coc", "xe", "nguoi"]),
         ("không dùng sorted hay .sort()", lambda f: not ({"sorted", "sort"} & set(f.__code__.co_names)), True),
-    ])
+    ]), "thiếu `ket_qua.extend(phai[j:])` thì phần còn dư bên phải bị mất; `<` thay cho `<=` thì khi bằng nhau lại lấy bên phải trước, đảo thứ tự cũ.")
 
 
 def _dap_an_3_3():
@@ -241,10 +297,11 @@ def kiem_tra_3_3(phanh_manh_nhat) -> bool:
 
 def kiem_tra_4_1(vet_4_1, ket_qua_4_1) -> bool:
     """Vết chạy co_ton_tai([100, ..., 400], 175): list (left, right, mid) mỗi vòng, và giá trị trả về."""
-    return kiem_tra_gia_tri("Bài 4.1 - Vết chạy tìm nhị phân", [
-        ("vet_4_1: (left, right, mid) của mỗi vòng while", vet_4_1, [(0, 6, 3), (0, 2, 1), (2, 2, 2)]),
-        ("ket_qua_4_1", ket_qua_4_1, False),
-    ])
+    return _cham_an_dap_an("Bài 4.1 - Vết chạy tìm nhị phân", [
+        ("vet_4_1: (left, right, mid) của mỗi vòng while", vet_4_1, [(0, 6, 3), (0, 2, 1), (2, 2, 2)],
+         "vòng đầu là (0, 6, 3). ds[mid] lớn hơn 175 thì right = mid - 1, nhỏ hơn thì left = mid + 1; dừng khi left > right"),
+        ("ket_qua_4_1", ket_qua_4_1, False, "175 có nằm trong moc_log không?"),
+    ], "sau vòng thứ ba, right = 1 nhỏ hơn left = 2, khoảng tìm rỗng, nên hàm kết luận không có 175.")
 
 
 def _co_ton_tai_loi(ds, x):
@@ -272,11 +329,11 @@ def kiem_tra_4_2(ds_lam_sai, x_lam_sai) -> bool:
             tra_sai = bool(da_sap and co_x) and _co_ton_tai_loi(ds_lam_sai, x_lam_sai) is False
         except Exception as loi:  # noqa: BLE001 - dữ liệu học viên có thể không so sánh được
             da_sap = co_x = tra_sai = f"lỗi {type(loi).__name__}: {loi}"
-    return kiem_tra_gia_tri("Bài 4.2 - Tìm đầu vào làm hàm sai", [
+    return _vi_sao(kiem_tra_gia_tri("Bài 4.2 - Tìm đầu vào làm hàm sai", [
         ("ds_lam_sai là list đã sắp tăng dần", da_sap, True),
         ("x_lam_sai có trong ds_lam_sai", co_x, True),
         ("co_ton_tai_loi(ds_lam_sai, x_lam_sai) trả về False dù x có trong list", tra_sai, True),
-    ])
+    ]), "khi left == right vẫn còn đúng một phần tử chưa xét. `while left < right` dừng trước khi xét phần tử đó.")
 
 
 class _SoDem:
@@ -322,7 +379,7 @@ def _tim_trong_1000_moc(f):
 def kiem_tra_4_3(ham) -> bool:
     """tim_nhi_phan(ds, x) đã sửa -> chỉ số của x trong ds đã sắp tăng dần, hoặc -1."""
     moc = [100, 150, 200, 250, 300, 350, 400]
-    return _cham_kich_ban("Bài 4.3 - Sửa hàm tìm nhị phân", ham, False, [
+    return _vi_sao(_cham_kich_ban("Bài 4.3 - Sửa hàm tìm nhị phân", ham, False, [
         ("tim_nhi_phan([100, ..., 400], 250)", lambda f: f(moc, 250), 3),
         ("tim_nhi_phan([100, ..., 400], 999) - không tồn tại", lambda f: f(moc, 999), -1),
         ("tim_nhi_phan([100], 100) - mảng 1 phần tử", lambda f: f([100], 100), 0),
@@ -330,7 +387,7 @@ def kiem_tra_4_3(ham) -> bool:
         ("tim_nhi_phan([100, ..., 400], 400) - phần tử cuối", lambda f: f(moc, 400), 6),
         ("tim_nhi_phan([], 5) - list rỗng", lambda f: f([], 5), -1),
         ("1000 mốc: (chỉ số, so sánh không quá 40 lần)", _tim_trong_1000_moc, (742, True)),
-    ])
+    ]), "`/` cho ra float nên không làm chỉ số được; `while left < right` bỏ sót phần tử cuối cùng còn lại.")
 
 
 def _dap_an_4_4():
@@ -379,11 +436,15 @@ def _so_khoa_moi_ngan(kich_thuoc=4, **cac_cap):
 def kiem_tra_5_1(du_doan_5_1) -> bool:
     """du_doan_5_1 -> dict "a".."e": kết quả các lời gọi có *args, **kwargs."""
     return _cham_du_doan("Bài 5.1 - Đọc *args và **kwargs", du_doan_5_1, {
-        "a": ("thong_ke(4, 3, 2)", _thong_ke(4, 3, 2)),
-        "b": ("thong_ke(4, 3, 2, trung_binh=True)", _thong_ke(4, 3, 2, trung_binh=True)),
-        "c": ("thong_ke(10, 3, trung_binh=True, lam_tron=1)", _thong_ke(10, 3, trung_binh=True, lam_tron=1)),
-        "d": ("[len(ngan) for ngan in bb.bang]", _so_khoa_moi_ngan(P0113=4, C0035=3, U0121=2)),
-        "e": ('bb.get("U0121")', 2),
+        "a": ("thong_ke(4, 3, 2)", _thong_ke(4, 3, 2),
+              'tuy_chon rỗng nên tuy_chon.get("trung_binh") là None, nhánh if không chạy'),
+        "b": ("thong_ke(4, 3, 2, trung_binh=True)", _thong_ke(4, 3, 2, trung_binh=True),
+              "có trung_binh=True nên tổng được chia cho số phần tử của cac_so"),
+        "c": ("thong_ke(10, 3, trung_binh=True, lam_tron=1)", _thong_ke(10, 3, trung_binh=True, lam_tron=1),
+              "cac_so là (10, 3). Tính trung bình rồi làm tròn 1 chữ số"),
+        "d": ("[len(ngan) for ngan in bb.bang]", _so_khoa_moi_ngan(P0113=4, C0035=3, U0121=2),
+              "list có 4 số, mỗi số là số cặp trong một ngăn. Xem lại ví dụ hàm băm: mỗi mã rơi vào ngăn nào trong 4 ngăn"),
+        "e": ('bb.get("U0121")', 2, "get trả về giá trị đã insert cho khoá đó"),
     })
 
 
@@ -437,7 +498,7 @@ def kiem_tra_du_an(TenLop) -> bool:
     delete(self, khoa) -> True nếu xoá được, False nếu khoá không tồn tại
     """
     ham = (lambda so: _chay_kich_ban_bb(TenLop, so)) if isinstance(TenLop, type) else None
-    return kiem_tra(
+    return _vi_sao(kiem_tra(
         "Dự án tuần 5 (phần 1) - Sửa class BangBam",
         ham,
         [
@@ -450,7 +511,7 @@ def kiem_tra_du_an(TenLop) -> bool:
             Case(args=(7,), expected=("list", 8), mo_ta="BangBam(kich_thuoc=8).bang là list gồm 8 ngăn"),
             Case(args=(8,), expected=1, mo_ta="insert 1 khoá: chỉ 1 ngăn khác rỗng (các ngăn phải là list riêng)"),
         ],
-    )
+    ), "`[[]] * n` là n lần cùng một list; insert phải tìm khoá trước rồi mới append; delete chỉ trả True khi thật sự tìm thấy khoá.")
 
 
 def _dap_an_du_an_2():

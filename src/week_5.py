@@ -70,6 +70,7 @@ from tests.test_week5 import (
     kiem_tra_5_1,
     kiem_tra_du_an,
     kiem_tra_du_an_2,
+    thu,
 )
 
 print("Moi truong san sang. Phien ban Python:", sys.version.split()[0])
@@ -94,7 +95,7 @@ print("Moi truong san sang. Phien ban Python:", sys.version.split()[0])
 # Trong ô code, dòng `# ---------- Dữ liệu cho sẵn, không sửa ----------` đánh dấu phần
 # đề bài đã viết sẵn. Bạn viết ở dưới dòng `# ---------- Chỗ bạn viết ----------`.
 #
-# Tuần này phần lớn bài tập là **đọc code**. Ký hiệu đầu tên bài cho biết bạn phải làm gì:
+# Tuần này phần lớn bài tập là đọc code. Ký hiệu đầu tên bài cho biết bạn phải làm gì:
 #
 # | Ký hiệu | Bạn làm |
 # |---|---|
@@ -105,13 +106,19 @@ print("Moi truong san sang. Phien ban Python:", sys.version.split()[0])
 # | 🎯 Tự viết | viết hàm hoặc class theo đề |
 # | 📡 Dữ liệu | viết code đọc file dữ liệu của chuyến xe |
 #
-# Với bài 🔍 và 📝, đừng chép code vào ô rồi chạy để lấy đáp án. Bài chỉ có ích khi bạn tự lần
-# theo từng dòng. Ghi đáp án vào, chạy ô kiểm tra, sai ở đâu thì quay lại đọc chỗ đó.
+# Với bài 🔍 và 📝, đừng chép code vào ô rồi chạy để lấy đáp án, vì như thế bạn không tập được việc lần
+# theo từng dòng. Ghi đáp án vào rồi chạy ô kiểm tra. Ô kiểm tra của hai dạng bài này không in đáp án:
+# câu nào sai thì nó in một gợi ý chỉ chỗ cần đọc lại, bạn sửa đáp án rồi chạy lại. Khi mọi câu đã đúng,
+# nó in thêm dòng "Vì sao" giải thích ngắn.
+#
+# Với bài 🐞, cuối ô code có sẵn vài dòng `thu(ten_ham, tham_so, ...)`. Mỗi dòng gọi hàm một lần và in
+# kết quả, hàm báo lỗi thì in tên lỗi. Chạy ô trước khi sửa, so kết quả in ra với bảng ví dụ trong đề để
+# biết hàm sai ở lời gọi nào. Bạn thêm dòng `thu(...)` khác tuỳ ý.
 #
 # 1. Sửa xong ô code phải chạy lại chính ô đó rồi mới chạy ô kiểm tra.
 # 2. Chưa làm gì mà chạy ô kiểm tra thì nó báo FAIL. Đó là trạng thái bình thường lúc mới mở
 #    notebook.
-# 3. Dòng "mong đợi" trong báo lỗi cho biết đáp án đúng phải trông ra sao. So nó với dòng
+# 3. Với bài 🎯, 📡 và 🐞, dòng "mong đợi" trong báo lỗi là kết quả đúng của lời gọi đó. So nó với dòng
 #    "thực tế" để biết lệch ở đâu.
 #
 # Chạy lại cả notebook từ đầu bằng `Runtime > Restart and run all` nếu thấy kết quả lộn xộn
@@ -123,8 +130,10 @@ print("Moi truong san sang. Phien ban Python:", sys.version.split()[0])
 #
 # Cùng một việc, cách này làm 10 bước, cách khác làm 10 000 bước. Với 10 mẫu cảm biến thì không ai
 # thấy khác. Với 9001 mẫu IMU của chuyến xe, hay hàng triệu mẫu của cả một ngày chạy, thì khác nhau
-# giữa chạy xong ngay và chờ vài phút. Bài này đo một thuật toán bằng cách **đếm số bước**, rồi xem
+# giữa chạy xong ngay và chờ vài phút. Bài này đo một thuật toán bằng cách đếm số bước, rồi xem
 # số bước tăng thế nào khi dữ liệu lớn lên.
+#
+# Thời lượng: khoảng 60 phút.
 #
 # #### 📖 Cú pháp
 #
@@ -173,7 +182,7 @@ for i in range(len(toc_do)):
 print(so_cap_trung, so_lan_so_sanh)    # 1 100
 
 # %% [markdown]
-# Vẫn 10 phần tử, nhưng vòng trong chạy đủ 10 lần cho **mỗi** lần của vòng ngoài: $10 \times 10 = 100$
+# Vẫn 10 phần tử, nhưng vòng trong chạy đủ 10 lần cho mỗi lần của vòng ngoài: $10 \times 10 = 100$
 # lần so sánh. Cặp trùng duy nhất là hai mẫu `40`.
 
 # %%
@@ -204,7 +213,7 @@ for n in [10, 100, 1000]:
 # | 1 000 | 1 000 | 1 000 000 |
 #
 # `n` tăng 100 lần (từ 10 lên 1000): cột một vòng tăng đúng 100 lần, cột hai vòng tăng 10 000 lần.
-# Big O mô tả đúng điều này: số bước **tăng theo `n`** nhanh cỡ nào.
+# Big O mô tả đúng điều này: số bước tăng theo `n` nhanh cỡ nào.
 #
 # Khi viết Big O chỉ giữ phần tăng nhanh nhất, bỏ hằng số:
 #
@@ -237,7 +246,7 @@ print(dem_xuat_hien(toc_do, 40))    # (2, 10)
 print(dem_xuat_hien(toc_do, 0))     # (1, 10)
 
 # %% [markdown]
-# Muốn đếm hết thì phải xem hết, nên lúc nào cũng 10 lần so sánh. Việc **tìm vị trí đầu tiên** thì khác:
+# Muốn đếm hết thì phải xem hết, nên lúc nào cũng 10 lần so sánh. Việc tìm vị trí đầu tiên thì khác:
 # thấy là dừng được ngay.
 #
 # - Trường hợp tốt nhất: phần tử cần tìm đứng đầu list, 1 lần so sánh.
@@ -317,9 +326,7 @@ print("set: ", round(time.perf_counter() - bat_dau, 4), "giay")
 #
 # **Ví dụ:** hàm `dem_xuat_hien` ở trên luôn đi hết list một lần, nên là `"O(n)"`.
 #
-# **Bộ chấm:** so từng khoá. Còn để `"chua chon"` thì tính là chưa làm.
-#
-# Gợi ý cho hàm `e`: `x in ds` với `ds` là list cũng là một vòng lặp, chỉ là không nhìn thấy chữ `for`.
+# **Bộ chấm:** chấm từng hàm, không in đáp án. Còn để `"chua chon"` thì tính là chưa làm.
 
 # %%
 big_o_a = "chua chon"  # @param ["chua chon", "O(1)", "O(log n)", "O(n)", "O(n^2)"]
@@ -360,7 +367,7 @@ print(len(moc_lidar), so_lan_so_sanh)    # 3601 2263
 # **Bạn viết:** hàm `tim_tuyen_tinh(ds, x)`: đi từ đầu list, so từng phần tử với `x`, thấy thì dừng
 # ngay. Đếm số lần đã so sánh `ds[i] == x`. Không dùng `ds.index(x)` hay `x in ds`.
 #
-# **Đầu ra:** tuple `(chi_so, so_lan_so_sanh)`. `chi_so` là vị trí **đầu tiên** của `x`, không có thì là
+# **Đầu ra:** tuple `(chi_so, so_lan_so_sanh)`. `chi_so` là vị trí đầu tiên của `x`, không có thì là
 # `-1`.
 #
 # **Ví dụ:**
@@ -420,6 +427,9 @@ def loai_trung(ds):
     return ket_qua
 
 
+thu(loai_trung, ["P0113", "P0113", "C0035"])
+thu(loai_trung, [])
+
 # %%
 kiem_tra_1_3(loai_trung)
 
@@ -430,6 +440,8 @@ kiem_tra_1_3(loai_trung)
 # Hàm đệ quy là hàm tự gọi lại chính nó, mỗi lần với một bài toán nhỏ hơn. Ví dụ: tổng quãng đường
 # của 5 đoạn đường bằng đoạn thứ nhất cộng tổng của 4 đoạn còn lại; tổng 4 đoạn bằng đoạn đầu cộng tổng
 # 3 đoạn còn lại; cứ thế cho tới khi không còn đoạn nào, tổng là 0.
+#
+# Thời lượng: khoảng 75 phút.
 #
 # Mọi hàm đệ quy có hai phần:
 #
@@ -592,8 +604,8 @@ except RecursionError:
 # **Bạn viết:** lần theo lời gọi `dao_chuoi("P01")` như bảng vết chạy của `tong_quang_duong` ở trên, rồi
 # gán hai list:
 #
-# - `cac_loi_goi`: tham số `s` của mỗi lần hàm được gọi, theo **thứ tự gọi** (lớp ngoài cùng trước).
-# - `cac_gia_tri_tra_ve`: giá trị mỗi lần gọi trả về, theo **thứ tự trả về** (lần nào `return` trước thì
+# - `cac_loi_goi`: tham số `s` của mỗi lần hàm được gọi, theo thứ tự gọi (lớp ngoài cùng trước).
+# - `cac_gia_tri_tra_ve`: giá trị mỗi lần gọi trả về, theo thứ tự trả về (lần nào `return` trước thì
 #   đứng trước).
 #
 # **Đầu ra:** hai list chuỗi, mỗi list 4 phần tử.
@@ -611,7 +623,7 @@ cac_gia_tri_tra_ve = None    # TODO
 kiem_tra_2_1(cac_loi_goi, cac_gia_tri_tra_ve)
 
 # %% [markdown]
-# Các hàm trên chỉ gọi lại chính nó **một** lần. Tháp Hà Nội ở bài sau gọi **hai** lần trong cùng một
+# Các hàm trên chỉ gọi lại chính nó một lần. Tháp Hà Nội ở bài sau gọi hai lần trong cùng một
 # thân hàm, rồi nối hai kết quả lại. Ví dụ dưới cùng khuôn đó nhưng đơn giản hơn:
 
 # %%
@@ -675,8 +687,8 @@ du_doan_2_2 = {
 kiem_tra_2_2(du_doan_2_2)
 
 # %% [markdown]
-# Đọc một hàm xong, cách nhanh nhất để biết nó có đúng không là thử nó với những đầu vào "khó chịu",
-# thay vì chỉ một ví dụ bình thường. Hàm dưới đây chạy đúng với ví dụ đầu tiên:
+# Một hàm chạy đúng với một ví dụ bình thường chưa chắc đã đúng. Muốn biết thì thử nó với những đầu vào
+# dễ làm hàm sai. Hàm dưới đây chạy đúng với ví dụ đầu tiên:
 
 # %%
 # 💻 Ví dụ: thử một hàm với các trường hợp biên
@@ -702,8 +714,8 @@ for dau_vao in [[3.0, 8.0, 5.0], [8.0], [], [-7.1, -2.5, -3.0]]:
 # |---|---|
 # | list rỗng `[]` | hay quên, dễ báo `IndexError` hoặc chia cho 0 |
 # | list 1 phần tử | điều kiện dừng của đệ quy, vòng lặp chạy đúng một lần |
-# | giá trị **bằng** ngưỡng | phân biệt `<` với `<=` |
-# | giá trị cần tìm ở **đầu** và ở **cuối** list | lệch một đơn vị ở chỉ số |
+# | giá trị bằng ngưỡng | phân biệt `<` với `<=` |
+# | giá trị cần tìm ở đầu và ở cuối list | lệch một đơn vị ở chỉ số |
 # | giá trị không có trong list | nhánh "không tìm thấy" |
 # | số âm, số 0 | giá trị khởi tạo như `0` ở trên |
 #
@@ -721,8 +733,8 @@ for dau_vao in [[3.0, 8.0, 5.0], [8.0], [], [-7.1, -2.5, -3.0]]:
 # **Đầu vào:** tham số `ds` (list khoảng cách, mét) và `nguong` do bộ chấm tự truyền vào. Bạn không cần
 # khai báo dữ liệu.
 #
-# **Bạn làm:** thử hàm với các đầu vào trong bảng ở trên để tìm hai chỗ sai, rồi sửa ngay trong ô. Hàm
-# vẫn phải là đệ quy, không dùng `for` hay `while`.
+# **Bạn làm:** chạy ô, xem các dòng `thu(...)` in ra gì, so với bảng ví dụ để tìm hai chỗ sai, rồi sửa
+# ngay trong ô. Hàm vẫn phải là đệ quy, không dùng `for` hay `while`.
 #
 # **Đầu ra:** số `int` phần tử `<= nguong`.
 #
@@ -744,6 +756,10 @@ def dem_canh_bao(ds, nguong):
     return dau + dem_canh_bao(ds[1:], nguong)
 
 
+thu(dem_canh_bao, [12.0, 4.5, 3.0, 8.0], 5.0)
+thu(dem_canh_bao, [], 5.0)
+thu(dem_canh_bao, [5.0, 6.0], 5.0)
+
 # %%
 kiem_tra_2_3(dem_canh_bao)
 
@@ -754,6 +770,8 @@ kiem_tra_2_3(dem_canh_bao)
 # Sắp xếp là việc làm trước của rất nhiều việc khác: lấy 5 lần phanh mạnh nhất, tìm vật cản gần nhất,
 # tìm nhị phân (Bài 4). Bài này so hai cách sắp: **sắp xếp chọn** dễ viết nhưng `O(n²)`, và **Merge
 # Sort** dùng đệ quy, `O(n log n)`.
+#
+# Thời lượng: khoảng 75 phút.
 #
 # #### 📖 Cú pháp
 #
@@ -771,7 +789,7 @@ kiem_tra_2_3(dem_canh_bao)
 # #### ⚠️ Lỗi hay gặp
 #
 # - `ds = ds.sort()` làm mất list, vì `.sort()` trả về `None`. Muốn list mới thì `sorted(ds)`.
-# - `tron` hai list **chưa sắp** vẫn chạy, không báo lỗi, chỉ cho kết quả sai.
+# - `tron` hai list chưa sắp vẫn chạy, không báo lỗi, chỉ cho kết quả sai.
 # - Trong `tron`, quên nối phần còn dư sau vòng `while` thì mất phần tử.
 # - Merge Sort quên điều kiện dừng `len(ds) <= 1` thì list 1 phần tử bị chia mãi, `RecursionError`.
 # - `giua = len(ds) / 2` cho ra `float`, cắt list báo `TypeError`. Dùng `//`.
@@ -820,7 +838,7 @@ print(len(toc_do_obd), xep[-3:], so_lan)    # 181 [63, 64, 65] 16290
 # %% [markdown]
 # $\dfrac{181 \times 180}{2} = 16\,290$, đúng như công thức. Với 9001 mẫu IMU sẽ là hơn 40 triệu lần.
 #
-# Merge Sort làm ít hơn nhiều, nhờ một ý: **trộn hai list đã sắp** thành một list sắp rất nhanh. Chỉ
+# Merge Sort làm ít hơn nhiều, nhờ một ý: trộn hai list đã sắp thành một list sắp rất nhanh. Chỉ
 # cần nhìn phần tử đầu của mỗi list, lấy cái nhỏ hơn, lặp lại.
 
 # %%
@@ -942,8 +960,8 @@ print("9001 mau ax IMU:", merge_sort_dem(ax_imu)[1])       # 102857
 #
 # Với 9001 mẫu, Merge Sort so sánh ít hơn khoảng 400 lần.
 #
-# Thực tế không ai tự viết lại hàm sắp xếp. `sorted(ds)` và `ds.sort()` có sẵn, cũng `O(n log n)`, và
-# nhận `key=ham` như đã dùng với list object. Viết Merge Sort một lần là để biết vì sao chúng nhanh.
+# Khi làm việc thật, người ta dùng `sorted(ds)` và `ds.sort()` có sẵn. Chúng cũng `O(n log n)` và nhận
+# `key=ham` như đã dùng với list object. Đọc Merge Sort một lần để hiểu vì sao chúng nhanh.
 
 # %%
 # 💻 Ví dụ: sorted với key và reverse
@@ -965,8 +983,8 @@ print([vc["ten"] for vc in xa_truoc])     # ['coc', 'nguoi', 'xe_may']
 print([vc["ten"] for vc in vat_can])      # ['coc', 'xe_may', 'nguoi'] - sorted không đổi list gốc
 
 # %% [markdown]
-# Hàm `lay_khoang_cach` chỉ có một dòng `return`, và chỉ dùng đúng một lần để đưa cho `key=`. Code viết
-# kiểu này rất hay gặp, nên Python có cách viết gọn: `lambda`.
+# Hàm `lay_khoang_cach` chỉ có một dòng `return` và chỉ dùng một lần, để đưa cho `key=`. Với hàm nhỏ như
+# vậy, Python có cách viết gọn ngay tại chỗ dùng: `lambda`.
 #
 # #### 📖 Đọc được
 #
@@ -1051,7 +1069,7 @@ kiem_tra_3_1(du_doan_3_1)
 # thiếu thì đối chiếu với các tính chất của Merge Sort và mục ⚠️ Lỗi hay gặp, rồi sửa ngay trong ô. Không
 # dùng `sorted` hay `.sort()`.
 #
-# **Đầu ra:** list **mới** xếp tăng dần theo `"khoang_cach"`. Hai vật cản cùng khoảng cách giữ thứ tự cũ.
+# **Đầu ra:** list mới xếp tăng dần theo `"khoang_cach"`. Hai vật cản cùng khoảng cách giữ thứ tự cũ.
 # List gốc không đổi.
 #
 # **Ví dụ:**
@@ -1059,7 +1077,7 @@ kiem_tra_3_1(du_doan_3_1)
 # | `danh_sach` (viết gọn tên: khoảng cách) | Kết quả đúng | Bản lỗi cho |
 # |---|---|---|
 # | `a: 5.0`, `b: 1.0`, `c: 3.0` | `b`, `c`, `a` | `b`, `a` (mất `c`) |
-# | `xe: 2.0`, `coc: 2.0`, `nguoi: 0.5` | `nguoi`, `xe`, `coc` | thử chạy để xem |
+# | `xe: 2.0`, `coc: 2.0`, `nguoi: 0.5` | `nguoi`, `xe`, `coc` | chạy ô để xem |
 #
 # **Bộ chấm:** gọi hàm với 2 list trên, list rỗng, list 1 phần tử; kiểm tra list gốc không đổi, và trong
 # `sap_xep_vat_can` không có `sorted`, `.sort()`.
@@ -1088,6 +1106,9 @@ def sap_xep_vat_can(danh_sach):
     phai = sap_xep_vat_can(danh_sach[giua:])
     return tron_vat_can(trai, phai)
 
+
+thu(sap_xep_vat_can, [{"ten": "a", "khoang_cach": 5.0}, {"ten": "b", "khoang_cach": 1.0}, {"ten": "c", "khoang_cach": 3.0}])
+thu(sap_xep_vat_can, [{"ten": "xe", "khoang_cach": 2.0}, {"ten": "coc", "khoang_cach": 2.0}, {"ten": "nguoi", "khoang_cach": 0.5}])
 
 # %%
 kiem_tra_3_2(sap_xep_vat_can)
@@ -1138,7 +1159,9 @@ kiem_tra_3_3(phanh_manh_nhat)
 #
 # Trò đoán số từ 1 đến 100, mỗi lần được bảo "lớn hơn" hay "nhỏ hơn". Cách nhanh nhất là luôn đoán số ở
 # giữa khoảng còn lại: mỗi lần đoán bỏ được một nửa. Tìm kiếm nhị phân làm đúng như vậy trên một list
-# **đã sắp xếp**: so với phần tử ở giữa, rồi bỏ hẳn nửa không thể chứa giá trị cần tìm.
+# đã sắp xếp: so với phần tử ở giữa, rồi bỏ hẳn nửa không thể chứa giá trị cần tìm.
+#
+# Thời lượng: khoảng 60 phút.
 #
 # #### 📖 Cú pháp
 #
@@ -1240,7 +1263,7 @@ for n in [7, 100, 1000, 3601, 1000000]:
 # **Bạn viết:** lần theo vòng `while` như bảng vết chạy của `co_ton_tai(moc_log, 400)`, rồi gán:
 #
 # - `vet_4_1`: list các tuple `(left, right, mid)`, mỗi tuple ứng với một lần vòng `while` chạy, ghi giá
-#   trị **sau khi** tính `mid`.
+#   trị sau khi tính `mid`.
 # - `ket_qua_4_1`: giá trị hàm trả về.
 #
 # **Đầu ra:** `vet_4_1` (list tuple 3 số nguyên), `ket_qua_4_1` (`True` hoặc `False`).
@@ -1279,13 +1302,13 @@ kiem_tra_4_1(vet_4_1, ket_qua_4_1)
 #
 # **Đầu vào:** hàm trên. Bạn chỉ đọc. Bộ chấm có sẵn đúng hàm này.
 #
-# **Bạn viết:** tìm một list `ds_lam_sai` đã sắp tăng dần và một giá trị `x_lam_sai` **có** trong list đó,
+# **Bạn viết:** tìm một list `ds_lam_sai` đã sắp tăng dần và một giá trị `x_lam_sai` có trong list đó,
 # sao cho `co_ton_tai_loi(ds_lam_sai, x_lam_sai)` trả `False`. Gợi ý: xem dòng `while` khác gì, rồi
 # nghĩ xem khi `left == right` thì chuyện gì xảy ra. List càng ngắn càng dễ lần theo.
 #
 # **Đầu ra:** hai biến `ds_lam_sai` (list), `x_lam_sai`.
 #
-# **Ví dụ:** `ds_lam_sai = [100, 150, 200, 250, 300, 350, 400]`, `x_lam_sai = 250` **không** đạt, vì
+# **Ví dụ:** `ds_lam_sai = [100, 150, 200, 250, 300, 350, 400]`, `x_lam_sai = 250` không đạt, vì
 # hàm tìm thấy `250` ngay ở bước đầu và trả `True`.
 #
 # **Bộ chấm:** kiểm tra list đã sắp, `x_lam_sai` có trong list, và hàm lỗi trả `False`.
@@ -1300,14 +1323,14 @@ kiem_tra_4_2(ds_lam_sai, x_lam_sai)
 # %% [markdown]
 # ### 🐞 Bài tập 4.3 — Sửa hàm tìm nhị phân
 #
-# Hàm `tim_nhi_phan(ds, x)` phải trả về **chỉ số** của `x` trong list đã sắp `ds`, không có thì `-1`. Bản
+# Hàm `tim_nhi_phan(ds, x)` phải trả về chỉ số của `x` trong list đã sắp `ds`, không có thì `-1`. Bản
 # dưới đây có hai lỗi: một lỗi làm hàm báo lỗi ngay lần gọi đầu, một lỗi giống hệt hàm ở bài 4.2.
 #
 # **Đầu vào:** tham số `ds` (list đã sắp tăng dần) và `x` do bộ chấm tự truyền vào. Bạn không cần khai báo
 # dữ liệu.
 #
-# **Bạn làm:** chạy thử, đọc thông báo lỗi, sửa lỗi thứ nhất; rồi thử với phần tử đầu và cuối list để
-# thấy lỗi thứ hai, sửa nốt. Sửa ngay trong ô.
+# **Bạn làm:** chạy ô, đọc tên lỗi mà các dòng `thu(...)` in ra, sửa lỗi thứ nhất. Chạy lại, so kết quả
+# với bảng ví dụ để thấy lỗi thứ hai, sửa nốt. Sửa ngay trong ô.
 #
 # **Đầu ra:** số `int`: chỉ số của `x`, hoặc `-1`.
 #
@@ -1337,6 +1360,10 @@ def tim_nhi_phan(ds, x):
             right = mid - 1
     return -1
 
+
+thu(tim_nhi_phan, [100, 150, 200, 250, 300, 350, 400], 250)
+thu(tim_nhi_phan, [100, 150, 200, 250, 300, 350, 400], 400)
+thu(tim_nhi_phan, [100], 100)
 
 # %%
 kiem_tra_4_3(tim_nhi_phan)
@@ -1398,7 +1425,7 @@ kiem_tra_4_4(kc_luc_bao_loi)
 # ## Bài 5 — Bảng băm (Hash Table)
 #
 # Ở Bài 1, `x in set` nhanh hơn `x in list` hàng nghìn lần. `list` so `x` lần lượt với từng phần tử.
-# `set` và `dict` **tính ra** chỗ cất của mỗi khoá bằng một hàm, gọi là **hàm băm** (hash function),
+# `set` và `dict` tính ra chỗ cất của mỗi khoá bằng một hàm, gọi là **hàm băm** (hash function),
 # rồi tới thẳng chỗ đó.
 #
 # Bảng băm tự làm gồm:
@@ -1407,6 +1434,8 @@ kiem_tra_4_4(kc_luc_bao_loi)
 # - một hàm băm biến khoá thành số thứ tự ngăn, từ `0` đến `n - 1`.
 #
 # Thêm hay tìm một khoá: tính số ngăn, rồi chỉ xét các cặp trong ngăn đó.
+#
+# Thời lượng: khoảng 45 phút, dự án thêm khoảng 45 phút.
 #
 # #### 📖 Cú pháp
 #
@@ -1420,7 +1449,7 @@ kiem_tra_4_4(kc_luc_bao_loi)
 #
 # #### ⚠️ Lỗi hay gặp
 #
-# - `[[]] * 4` tạo 4 ô cùng trỏ vào **một** list. Thêm vào ngăn 0 thì cả 4 ngăn cùng thấy. Dùng
+# - `[[]] * 4` tạo 4 ô cùng trỏ vào một list. Thêm vào ngăn 0 thì cả 4 ngăn cùng thấy. Dùng
 #   `[[] for _ in range(4)]`.
 # - Hàm băm quên `% n` thì số ngăn vượt quá độ dài bảng, báo `IndexError`.
 # - Coi mỗi ngăn chỉ chứa một giá trị: hai khoá khác nhau rơi vào cùng ngăn (gọi là **xung đột**,
@@ -1541,19 +1570,19 @@ except TypeError as loi:
     print("TypeError:", loi)
 
 # %% [markdown]
-# Code đọc dữ liệu và cấu hình hay viết hàm nhận **số lượng tham số không cố định**: lúc gọi với 2 số,
-# lúc với 10 số, lúc kèm vài tuỳ chọn có tên. Python có hai cú pháp cho việc này.
+# Có những hàm được gọi lúc với 2 số, lúc với 10 số, lúc kèm vài tuỳ chọn có tên. Python có hai cú pháp
+# để một hàm nhận số tham số không cố định.
 #
 # #### 📖 Đọc được
 #
 # | Cú pháp | Nghĩa | Ví dụ |
 # |---|---|---|
-# | `def f(*args):` | gom mọi tham số **không tên** khi gọi vào một tuple tên `args` | `f(4, 3, 2)` thì `args` là `(4, 3, 2)` |
-# | `def f(**kwargs):` | gom mọi tham số **có tên** khi gọi vào một dict tên `kwargs` | `f(toc_do=40, pin=80)` thì `kwargs` là `{"toc_do": 40, "pin": 80}` |
+# | `def f(*args):` | gom mọi tham số không tên khi gọi vào một tuple tên `args` | `f(4, 3, 2)` thì `args` là `(4, 3, 2)` |
+# | `def f(**kwargs):` | gom mọi tham số có tên khi gọi vào một dict tên `kwargs` | `f(toc_do=40, pin=80)` thì `kwargs` là `{"toc_do": 40, "pin": 80}` |
 # | `def f(a, *args, **kwargs):` | dùng chung được: tham số thường trước, rồi `*args`, rồi `**kwargs` | |
 #
-# Tên `args`, `kwargs` chỉ là quy ước; phần quan trọng là dấu `*` và `**`. Trong code thật hay gặp các
-# tên khác như `*cac_so`, `**tuy_chon`.
+# Tên `args`, `kwargs` chỉ là quy ước, Python chỉ nhìn dấu `*` và `**`. Các tên khác như `*cac_so`,
+# `**tuy_chon` cũng chạy y như vậy.
 
 # %%
 # 💻 Ví dụ: *args gom tham số không tên thành tuple
@@ -1638,14 +1667,14 @@ kiem_tra_5_1(du_doan_5_1)
 # #### 🐞 Phần 1 — Sửa class BangBam
 #
 # Class `BangBam` dưới đây cùng khuôn với `BangBamNho`, thêm phương thức `delete`. Nó chạy được, nhưng có
-# **ba** lỗi nằm ở ba phương thức khác nhau. Không dùng `dict` để sửa.
+# ba lỗi nằm ở ba phương thức khác nhau. Không dùng `dict` để sửa.
 #
 # **Đầu vào:** bộ chấm tự tạo `BangBam(...)` và gọi phương thức. Bạn không cần tạo object.
 #
-# **Bạn làm:** đọc từng phương thức, đối chiếu với yêu cầu dưới đây và với `BangBamNho`, chạy các lời gọi
-# trong bảng ví dụ để xem chỗ nào ra sai, rồi sửa ngay trong ô.
+# **Bạn làm:** đọc từng phương thức, đối chiếu với yêu cầu dưới đây và với `BangBamNho`. Chạy ô, so ba
+# dòng in ra ở cuối với bảng ví dụ để xem phương thức nào sai, rồi sửa ngay trong ô.
 #
-# - `__init__(self, kich_thuoc=16)`: `self.bang` gồm `kich_thuoc` ngăn rỗng **riêng biệt**.
+# - `__init__(self, kich_thuoc=16)`: `self.bang` gồm `kich_thuoc` ngăn rỗng riêng biệt.
 # - `_bam(self, khoa)`: tổng mã ký tự của `khoa`, chia lấy dư cho `kich_thuoc`.
 # - `insert(self, khoa, gia_tri)`: khoá đã có trong ngăn thì ghi đè giá trị, chưa có thì thêm cặp mới.
 # - `get(self, khoa)`: trả về giá trị của `khoa`, không có thì `None`.
@@ -1698,6 +1727,13 @@ class BangBam:
                 break
         return True
 
+
+bb_thu = BangBam()
+bb_thu.insert("x", 1)
+bb_thu.insert("x", 2)
+thu(bb_thu.get, "x")
+thu(bb_thu.delete, "khong_ton_tai")
+print("so ngan khac rong:", len([ngan for ngan in bb_thu.bang if len(ngan) > 0]))
 
 # %%
 kiem_tra_du_an(BangBam)
