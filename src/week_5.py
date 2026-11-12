@@ -308,26 +308,27 @@ print("set: ", round(time.perf_counter() - bat_dau, 4), "giay")
 #     return False
 # ```
 #
-# **Bạn viết:** điền vào dict `big_o` Big O của từng hàm theo trường hợp xấu nhất, `n` là độ dài list
-# (hàm `d` thì `n` là chính tham số). Chọn một trong bốn chuỗi: `"O(1)"`, `"O(log n)"`, `"O(n)"`,
-# `"O(n^2)"`.
+# **Bạn viết:** chọn Big O của từng hàm theo trường hợp xấu nhất, `n` là độ dài list (hàm `d` thì `n`
+# là chính tham số). Trên Colab, mỗi dòng `big_o_a` đến `big_o_e` có một ô chọn ở bên phải ô code: bấm
+# vào và chọn một trong bốn đáp án, Colab tự ghi lựa chọn vào code. Mở bằng công cụ khác thì sửa thẳng
+# chuỗi trong dấu nháy thành một trong `"O(1)"`, `"O(log n)"`, `"O(n)"`, `"O(n^2)"`.
 #
-# **Đầu ra:** dict `big_o` có đủ năm khoá `"a"` đến `"e"`.
+# **Đầu ra:** năm biến `big_o_a` đến `big_o_e`, gom vào dict `big_o` ở cuối ô (dòng đó đã viết sẵn).
 #
 # **Ví dụ:** hàm `dem_xuat_hien` ở trên luôn đi hết list một lần, nên là `"O(n)"`.
 #
-# **Bộ chấm:** so từng khoá. Viết `"O(n²)"` hay `"O(n^2)"` đều được.
+# **Bộ chấm:** so từng khoá. Còn để `"chua chon"` thì tính là chưa làm.
 #
 # Gợi ý cho hàm `e`: `x in ds` với `ds` là list cũng là một vòng lặp, chỉ là không nhìn thấy chữ `for`.
 
 # %%
-big_o = {
-    "a": None,    # TODO
-    "b": None,    # TODO
-    "c": None,    # TODO
-    "d": None,    # TODO
-    "e": None,    # TODO
-}
+big_o_a = "chua chon"  # @param ["chua chon", "O(1)", "O(log n)", "O(n)", "O(n^2)"]
+big_o_b = "chua chon"  # @param ["chua chon", "O(1)", "O(log n)", "O(n)", "O(n^2)"]
+big_o_c = "chua chon"  # @param ["chua chon", "O(1)", "O(log n)", "O(n)", "O(n^2)"]
+big_o_d = "chua chon"  # @param ["chua chon", "O(1)", "O(log n)", "O(n)", "O(n^2)"]
+big_o_e = "chua chon"  # @param ["chua chon", "O(1)", "O(log n)", "O(n)", "O(n^2)"]
+
+big_o = {"a": big_o_a, "b": big_o_b, "c": big_o_c, "d": big_o_d, "e": big_o_e}
 
 # %%
 kiem_tra_1_1(big_o)
