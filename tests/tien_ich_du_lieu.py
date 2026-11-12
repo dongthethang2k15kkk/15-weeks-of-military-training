@@ -239,3 +239,25 @@ def ve_cac_hinh(cac_hinh) -> None:
     truc.set_title("Các hình của bạn")
     fig.tight_layout()
     plt.show()
+
+
+def ve_dem_ma_loi(bang_dem, cac_ma) -> None:
+    """Vẽ cột ngang số lần báo của từng mã lỗi. `bang_dem` cần có phương thức `get(ma)`."""
+    import matplotlib.pyplot as plt
+
+    try:
+        so_lan = [bang_dem.get(ma) for ma in cac_ma]
+    except Exception:  # noqa: BLE001 - class của học viên chưa xong thì chỉ nhắc
+        so_lan = [None]
+    if any(not isinstance(s, int) for s in so_lan):
+        print("Làm xong dự án phần 1 và phần 2 rồi chạy lại ô này để xem hình.")
+        return
+
+    fig, truc = plt.subplots(figsize=(7, 3))
+    cot = truc.barh(cac_ma, so_lan, color="tab:orange")
+    truc.bar_label(cot)
+    truc.invert_yaxis()
+    truc.set_xlabel("Số lần ECU báo")
+    truc.set_title("Mã lỗi trong chuyến xe")
+    fig.tight_layout()
+    plt.show()
