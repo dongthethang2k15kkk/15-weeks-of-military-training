@@ -635,8 +635,7 @@ except RecursionError as loi:
 # `Nut A` sang `Nut B` rồi quay lại `Nut A`, cứ thế cho tới khi Python dừng. Đồ thị là cây (không có chu
 # trình) thì không cần `da_tham`. Hầu hết mạng thực tế có chu trình, nên cần.
 #
-# Mạng ECU dưới đây dùng cho các bài tập. Đây là mô hình đơn giản hoá dùng cho bài tập, không phải sơ đồ của
-# một chiếc xe cụ thể: `CAN` là đường truyền chung, `ECU` là bộ điều khiển trung tâm.
+# Mạng ECU dưới đây dùng cho các bài tập: `CAN` là đường truyền chung, `ECU` là bộ điều khiển trung tâm.
 
 # %%
 # 💻 Ví dụ: mạng ECU dùng cho các bài tập
