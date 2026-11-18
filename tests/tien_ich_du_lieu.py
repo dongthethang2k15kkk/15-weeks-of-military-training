@@ -261,3 +261,33 @@ def ve_dem_ma_loi(bang_dem, cac_ma) -> None:
     truc.set_title("Mã lỗi trong chuyến xe")
     fig.tight_layout()
     plt.show()
+
+
+def ve_mang_ecu(mang, module_mat=()) -> None:
+    """Vẽ mạng ECU (dict danh sách kề). Module trong `module_mat` tô đỏ, còn lại tô xanh."""
+    import matplotlib.pyplot as plt
+
+    vi_tri = {
+        "ECU": (0.0, 1.0), "Pin": (0.0, 0.0), "CAN": (1.5, 1.0),
+        "ABS": (3.0, 1.8), "BanhTruoc": (4.5, 1.8), "LiDAR": (3.0, 1.0), "GPS": (3.0, 0.2),
+    }
+    if not isinstance(mang, dict) or not set(mang) <= set(vi_tri):
+        print("Cần một dict danh sách kề có các module ECU, Pin, CAN, ABS, BanhTruoc, LiDAR, GPS để vẽ.")
+        return
+
+    fig, truc = plt.subplots(figsize=(8, 3.5))
+    for ten, ke in mang.items():
+        for lang_gieng in ke:
+            if ten < lang_gieng and lang_gieng in vi_tri:
+                (x1, y1), (x2, y2) = vi_tri[ten], vi_tri[lang_gieng]
+                truc.plot([x1, x2], [y1, y2], color="gray", zorder=1)
+    for ten, (x, y) in vi_tri.items():
+        mau = "tab:red" if ten in module_mat else "tab:blue"
+        truc.scatter([x], [y], s=500, color=mau, zorder=2)
+        truc.text(x, y + 0.22, ten, ha="center", va="bottom", fontsize=9, zorder=3)
+    truc.set_xlim(-0.8, 5.3)
+    truc.set_ylim(-0.6, 2.4)
+    truc.axis("off")
+    truc.set_title("Mạng ECU (đỏ: mất liên lạc)")
+    fig.tight_layout()
+    plt.show()

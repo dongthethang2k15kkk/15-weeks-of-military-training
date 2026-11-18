@@ -140,3 +140,60 @@ def kiem_tra_gia_tri(ten_bai: str, cap: list[tuple[str, Any, Any]], sai_so: floa
     if STRICT and dat < tong:
         raise AssertionError(f"{ten_bai}: {dat}/{tong} test đạt")
     return dat == tong
+
+# --------------------------------------------------------------------------
+# Chấm bài đọc code (thêm từ tuần 6, dùng chung các tuần sau)
+# --------------------------------------------------------------------------
+
+def chuan_hoa_dap_an(gia_tri: Any) -> Any:
+    """Bỏ khác biệt cách gõ chuỗi: "O(n²)", "O(n^2)", "o(n ** 2)" coi như nhau."""
+    if not isinstance(gia_tri, str):
+        return gia_tri
+    return gia_tri.replace(" ", "").replace("²", "^2").replace("**", "^").lower()
+
+
+def cham_an_dap_an(ten_bai: str, cap: list[tuple[str, Any, Any, str]], giai_thich: str = "") -> bool:
+    """Chấm bài đọc code: báo đúng/sai từng câu, KHÔNG in đáp án. Sai thì in gợi ý, đạt hết thì in giải thích.
+
+    cap: list (nhãn, giá trị học viên, giá trị đúng, gợi ý khi sai).
+    """
+    print(f"\n{ten_bai}")
+    dat = 0
+    for i, (nhan, thuc_te, dung, goi_y) in enumerate(cap, 1):
+        chua_lam = thuc_te is None or (isinstance(thuc_te, str) and thuc_te == "chua chon")
+        if not chua_lam and _giong_nhau(chuan_hoa_dap_an(thuc_te), chuan_hoa_dap_an(dung)):
+            dat += 1
+            print(f"  {XANH}PASS  câu {i}{RESET}: {nhan} -> {_rut_gon(thuc_te)}")
+            continue
+        print(f"  {DO}FAIL  câu {i}{RESET}: {nhan}")
+        if chua_lam:
+            print(f"     {XAM}bạn ghi :{RESET} chưa điền")
+        else:
+            print(f"     {XAM}bạn ghi :{RESET} {_rut_gon(thuc_te)} - chưa đúng")
+            print(f"     {XAM}gợi ý   :{RESET} {goi_y}")
+    tong = len(cap)
+    if dat == tong:
+        print(f"  {XANH}Kết quả: {dat}/{tong} — Đạt!{RESET}")
+        if giai_thich:
+            print(f"  {XAM}Vì sao: {giai_thich}{RESET}")
+    else:
+        print(f"  {VANG}Kết quả: {dat}/{tong} — Đọc lại code ở các câu còn đỏ rồi sửa đáp án.{RESET}")
+    if STRICT and dat < tong:
+        raise AssertionError(f"{ten_bai}: {dat}/{tong} câu đúng")
+    return dat == tong
+
+
+def vi_sao(dat: bool, giai_thich: str) -> bool:
+    """In lời giải thích sau khi một bài sửa lỗi đã đạt."""
+    if dat:
+        print(f"  {XAM}Vì sao: {giai_thich}{RESET}")
+    return dat
+
+
+def thu(ham: Any, *tham_so: Any) -> None:
+    """Gọi thử ham(*tham_so), in lời gọi và kết quả. Hàm báo lỗi thì in tên lỗi, không dừng ô."""
+    loi_goi = f"{getattr(ham, '__name__', 'ham')}({', '.join(_rut_gon(t, 40) for t in tham_so)})"
+    try:
+        print(f"{loi_goi} -> {ham(*tham_so)!r}")
+    except Exception as loi:  # noqa: BLE001 - mục đích là cho học viên thấy lỗi
+        print(f"{loi_goi} -> lỗi {type(loi).__name__}: {loi}")
