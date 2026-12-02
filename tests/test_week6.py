@@ -110,14 +110,29 @@ def _cham_du_doan(ten_bai, du_doan, dap_an, giai_thich=""):
     return cham_an_dap_an(ten_bai, cap, giai_thich)
 
 
+def _vet_chen(goc, gia_tri):
+    """Đi như chen_vd nhưng không chèn: (list gia_tri các nút đã so sánh, "trai"/"phai" ở nút cuối)."""
+    da_so, nut = [], goc
+    while True:
+        da_so.append(nut.gia_tri)
+        ben = "trai" if gia_tri < nut.gia_tri else "phai"
+        tiep = nut.trai if ben == "trai" else nut.phai
+        if tiep is None:
+            return da_so, ben
+        nut = tiep
+
+
 def kiem_tra_1_2(cac_nut_da_so, ben_nao) -> bool:
     """Chèn 5 vào cây của bài 1.1: các gia_tri đã so sánh qua (theo thứ tự) và 5 thành con bên nào của nút cuối."""
+    da_so_dung, ben_dung = _vet_chen(_xay(DS_CAY_1_1), 5)
     return cham_an_dap_an("Bài 1.2 - Vết chạy chèn số 5", [
-        ("cac_nut_da_so (giá trị các nút mà 5 được so sánh, từ gốc xuống)", cac_nut_da_so, [8, 3, 6],
-         "bắt đầu ở gốc 8. 5 < 8 thì sang nút nào? tới nút đó, so tiếp. Dừng khi gặp chỗ trống (None)"),
-        ("ben_nao (5 thành con bên nào của nút cuối cùng trong list trên)", ben_nao, "trai",
+        ("cac_nut_da_so (giá trị các nút mà 5 được so sánh, từ gốc xuống)", cac_nut_da_so, da_so_dung,
+         "bắt đầu ở gốc 8. 5 < 8 thì sang nút nào? tới nút đó, so tiếp. Dừng khi gặp chỗ trống (None). "
+         "Nhớ các số chèn trước 5 đều đã nằm trong cây"),
+        ("ben_nao (5 thành con bên nào của nút cuối cùng trong list trên)", ben_nao, ben_dung,
          "so 5 với nút cuối trong cac_nut_da_so: nhỏ hơn thì rẽ trái, lớn hơn hoặc bằng thì rẽ phải"),
-    ], "5 nhỏ hơn 8 nên sang trái; 5 lớn hơn hoặc bằng 3 nên sang phải; 5 nhỏ hơn 6 nên rẽ trái, ô trái của 6 đang trống, nút mới nằm ở đó.")
+    ], "5 nhỏ hơn 8 nên sang trái tới 3; 5 lớn hơn hoặc bằng 3 nên sang phải tới 6; 5 nhỏ hơn 6 nên sang trái tới 4 "
+       "(4 đã được chèn trước, là con trái của 6); 5 lớn hơn hoặc bằng 4 nên rẽ phải, ô phải của 4 đang trống, nút mới nằm ở đó.")
 
 
 def _dung_cay(chen_bst, ds):
