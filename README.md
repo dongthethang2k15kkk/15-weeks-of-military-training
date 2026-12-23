@@ -11,6 +11,7 @@ Khoá Python và AI for Automobile
 | 5 | Đọc code, vết chạy và sửa lỗi: Big O, đệ quy, Merge Sort, tìm kiếm nhị phân, bảng băm | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/dongthethang2k15kkk/15-weeks-of-military-training/blob/main/week5/week_5.ipynb) |
 | 6 | Đọc code, vết chạy và sửa lỗi: cây BST, đồ thị DFS, memoization, mạng ECU | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/dongthethang2k15kkk/15-weeks-of-military-training/blob/main/week6/week_6.ipynb) |
 | 7 | Bài kiểm tra phần Python: 15 câu trong 60 phút, đọc code, sửa lỗi và viết hàm | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/dongthethang2k15kkk/15-weeks-of-military-training/blob/main/week7/week_7.ipynb) |
+| 8 | Perception Lab: lọc điểm LiDAR, chiếu điểm 3D lên ảnh Camera, giám sát an toàn trên 20 khung hình | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/dongthethang2k15kkk/15-weeks-of-military-training/blob/main/week8/week_8.ipynb) |
 
 Các tuần sau được thêm vào bảng khi đến tuần đó.
 

@@ -27,7 +27,7 @@ jobs:
           python-version: "3.11"
 
       - name: Cai dat cong cu
-        run: pip install nbclient nbformat ipykernel matplotlib pandas numpy
+        run: pip install nbclient nbformat nbconvert ipykernel matplotlib pandas numpy
 
       - name: Chay cac notebook
         run: |
