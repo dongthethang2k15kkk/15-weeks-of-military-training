@@ -11,7 +11,7 @@
 # ---
 
 # %% [markdown]
-# [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/momofdtt2k15kkk/15-weeks-of-military-training/blob/main/week2/week_2.ipynb)
+# [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/dongthethang2k15kkk/15-weeks-of-military-training/blob/main/week2/week_2.ipynb)
 #
 # # Tuần 2 — Cấu trúc dữ liệu, hàm và chuỗi
 #
@@ -34,7 +34,7 @@ import os
 import sys
 import urllib.request
 
-REPO_RAW = "https://raw.githubusercontent.com/momofdtt2k15kkk/15-weeks-of-military-training/main"
+REPO_RAW = "https://raw.githubusercontent.com/dongthethang2k15kkk/15-weeks-of-military-training/main"
 
 # File của tuần này. Chỉ tải file chưa có trên máy.
 FILE_TESTS = ("runner.py", "test_week2.py", "tien_ich_du_lieu.py")
@@ -1196,7 +1196,7 @@ print(f"\nTONG KET TUAN 2: {sum(ket_qua)}/{len(ket_qua)} bai dat.")
 # Để nộp bài:
 #
 # 1. Tạo repo của bạn từ template tại
-#    https://github.com/momofdtt2k15kkk/15-weeks-of-military-training/generate
+#    https://github.com/dongthethang2k15kkk/15-weeks-of-military-training/generate
 #    (chỉ làm một lần, nên chọn Private).
 # 2. Ở bản trong Drive, vào `File > Save a copy in GitHub` (dòng này chỉ có trên bản
 #    trong Drive), chọn repo của bạn, đường dẫn `week2/week_2.ipynb`, ghi commit
